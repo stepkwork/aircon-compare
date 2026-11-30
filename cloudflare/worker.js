@@ -140,6 +140,43 @@ async function login(request, env) {
   );
 }
 
+const TRANSLATE_CHAT_MODELS = ["@cf/qwen/qwen3-30b-a3b-fp8", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"];
+const TRANSLATE_FALLBACK_MODEL = "@cf/meta/m2m100-1.2b";
+const TRANSLATE_PROMPT =
+  "You are a professional English to Simplified Chinese translator for air conditioner marketing and product specifications. " +
+  "Translate the user's text into natural, fluent Simplified Chinese as a native speaker would write it. " +
+  "Keep brand names, model codes, numbers and units (HP, BTU, kW, dB) unchanged. Use standard Chinese air-conditioner terms " +
+  "(inverter = 变频, cooling capacity = 制冷量, energy saving = 节能, quiet = 静音). " +
+  "Reply with the translation only, no notes, no quotes, no pinyin.";
+
+function chatReplyText(result) {
+  const out = result?.choices?.[0]?.message?.content ?? result?.response ?? result?.result?.response;
+  if (typeof out !== "string") return "";
+  return out.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+}
+
+async function translateToChinese(env, text) {
+  for (const model of TRANSLATE_CHAT_MODELS) {
+    try {
+      const result = await env.AI.run(model, {
+        messages: [
+          { role: "system", content: TRANSLATE_PROMPT },
+          { role: "user", content: text },
+        ],
+        max_tokens: 1500,
+        temperature: 0.2,
+      });
+      const reply = chatReplyText(result);
+      // Reject replies that contain no Chinese characters (model ignored the task).
+      if (reply && /[\u4e00-\u9fff]/.test(reply)) return reply;
+    } catch (error) {
+      console.error(`[aircon-compare] Translation model ${model} failed:`, error);
+    }
+  }
+  const result = await env.AI.run(TRANSLATE_FALLBACK_MODEL, { text, source_lang: "en", target_lang: "zh" });
+  return typeof result?.translated_text === "string" ? result.translated_text.trim() : "";
+}
+
 async function translateSellingPoint(request, env) {
   if (!env.SESSION_SECRET || !(await hasAdminSession(request, env.SESSION_SECRET))) {
     return json({ error: "Unauthorized" }, 401);
@@ -173,17 +210,14 @@ async function translateSellingPoint(request, env) {
     );
   }
 
+  const text = body.text.trim();
   try {
-    const result = await env.AI.run("@cf/meta/m2m100-1.2b", {
-      text: body.text.trim(),
-      source_lang: "en",
-      target_lang: "zh",
-    });
-    if (typeof result?.translated_text !== "string" || !result.translated_text.trim()) {
+    const translation = await translateToChinese(env, text);
+    if (!translation) {
       console.error("[aircon-compare] Workers AI returned an invalid translation response");
       return json({ error: "Translation service returned an invalid response" }, 502);
     }
-    return json({ translation: result.translated_text.trim() });
+    return json({ translation });
   } catch (error) {
     console.error("[aircon-compare] Selling-point translation failed:", error);
     return json({ error: "Translation failed. Please try again." }, 502);
