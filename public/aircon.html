@@ -16,6 +16,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
 .back-top{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:60;width:46px;height:46px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid color-mix(in srgb,var(--fg) 20%,transparent);background:color-mix(in srgb,var(--bg) 90%,transparent);color:var(--fg);box-shadow:0 8px 24px rgba(0,0,0,.2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,transform .2s,visibility .2s,border-color .15s,color .15s}
 .back-top.show{opacity:1;visibility:visible;transform:none}
+.back-top.go-bottom{bottom:auto;top:30vh;transform:translateY(-8px)}
+.back-top.go-bottom.show{transform:none}
 .back-top:hover{border-color:var(--accent);color:var(--accent)}
 .back-top:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.back-top{transition:none}}
@@ -1434,19 +1436,24 @@ function loadAutoUsage(){fetch("/api/admin/autofill-usage",{credentials:"same-or
 var autoLogState=useState([]),autoLog=autoLogState[0],setAutoLog=autoLogState[1];
 function logAuto(line){setAutoLog(function(list){return list.concat(new Date().toLocaleTimeString()+"  "+line)})}
 var backTopState=useState(false),showBackTop=backTopState[0],setShowBackTop=backTopState[1];
+var goBottomState=useState(false),showGoBottom=goBottomState[0],setShowGoBottom=goBottomState[1];
+function distanceToEnd(){
+  var el=document.scrollingElement||document.documentElement;
+  return Math.max(0,el.scrollHeight-window.innerHeight-(window.scrollY||0));
+}
 function furthestScroll(){
   var far=window.scrollY||0;
   document.querySelectorAll(".scroll").forEach(function(el){if(el.scrollTop>far)far=el.scrollTop});
   return far;
 }
 useEffect(function(){
-  var onScroll=function(){setShowBackTop(furthestScroll()>300)};
+  var onScroll=function(){setShowBackTop(furthestScroll()>300);setShowGoBottom(distanceToEnd()>300)};
   onScroll();
   window.addEventListener("scroll",onScroll,{passive:true});
   document.addEventListener("scroll",onScroll,{passive:true,capture:true});
   return function(){window.removeEventListener("scroll",onScroll);document.removeEventListener("scroll",onScroll,true)};
 },[]);
-useEffect(function(){setShowBackTop(furthestScroll()>300)});
+useEffect(function(){setShowBackTop(furthestScroll()>300);setShowGoBottom(distanceToEnd()>300)});
 useEffect(function(){setCopySource("");setCopyNote("")},[adminEdit,adminBrand,adminSeries]);
 function scrollToModelsSection(){
   window.requestAnimationFrame(function(){
@@ -1457,6 +1464,11 @@ function scrollToModelsSection(){
     var calm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     modalEl.scrollTo({top:Math.max(0,top),behavior:calm?"auto":"smooth"});
   });
+}
+function scrollToBottom(){
+  var calm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches,mode=calm?"auto":"smooth";
+  var el=document.scrollingElement||document.documentElement;
+  window.scrollTo({top:el.scrollHeight,behavior:mode});
 }
 function scrollToTop(){
   var calm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches,mode=calm?"auto":"smooth";
@@ -2431,6 +2443,7 @@ ${brandsData.map(function(d){
 ${chosen.length?(compareMode==="simple"?simpleView:detailedView):html`<div class="card"><div class="empty">${t.pickBrands}</div></div>`}`;
 
 return html`<div class="wrap">
+<button type="button" class=${"back-top go-bottom"+(showGoBottom?" show":"")} aria-label="Go to bottom" title="Go to bottom" tabindex=${showGoBottom?0:-1} onClick=${scrollToBottom}><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"/></svg></button>
 <button type="button" class=${"back-top"+(showBackTop?" show":"")} aria-label="Back to top" title="Back to top" tabindex=${showBackTop?0:-1} onClick=${scrollToTop}><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"/></svg></button>
 <div class="header-row">
   <div class="header-text">
