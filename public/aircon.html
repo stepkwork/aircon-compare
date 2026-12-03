@@ -16,7 +16,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
 .back-top{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:60;width:46px;height:46px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid color-mix(in srgb,var(--fg) 20%,transparent);background:color-mix(in srgb,var(--bg) 90%,transparent);color:var(--fg);box-shadow:0 8px 24px rgba(0,0,0,.2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,transform .2s,visibility .2s,border-color .15s,color .15s}
 .back-top.show{opacity:1;visibility:visible;transform:none}
-.back-top.go-bottom{bottom:auto;top:min(70vh,calc(100vh - 140px));transform:translateY(-8px)}
+.back-top.go-bottom{bottom:calc(76px + env(safe-area-inset-bottom,0px));top:auto;transform:translateY(8px)}
 .back-top.go-bottom.show{transform:none}
 .back-top:hover{border-color:var(--accent);color:var(--accent)}
 .back-top:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
