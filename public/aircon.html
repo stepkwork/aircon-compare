@@ -696,6 +696,8 @@ input[type=checkbox]:disabled{opacity:.45}
 @media(prefers-reduced-motion:reduce){.pin-dots.bad{animation:none}}
 .login-username{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
 .admin-login-form{display:block;margin:0}
+.price-chip{display:inline-flex;align-items:center;justify-content:center;padding-inline:10px}
+.price-chip svg{display:block}
 .price-line{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--hdr);color:var(--fg);font:inherit;font-size:.82rem;cursor:pointer;text-align:left}
 .price-line b{font-weight:700}
 .price-line span{color:var(--muted);font-size:.76rem}
@@ -2515,7 +2517,7 @@ ${filterPanel}
     <button type="button" class="chip sort-button" onClick=${function(){setSortDir(sortDir==="az"?"za":"az")}} title="Sort A-Z / Z-A">${sortDir==="az"?"A–Z ↓":"Z–A ↑"}</button>
     <button type="button" class=${"chip"+(showModels?" on":"")} onClick=${function(){setShowModels(!showModels)}}>${t.showModels}</button>
     <button type="button" class=${"chip"+(showSelling?" on":"")} onClick=${function(){setShowSelling(!showSelling)}}>${t.showSelling}</button>
-    <button type="button" class="chip price-chip" onClick=${function(){openPrices()}}>${t.prices}</button>
+    <button type="button" class="chip price-chip" aria-label=${t.prices} title=${t.prices} onClick=${function(){openPrices()}}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12h6M6.5 9v6"/><path d="M20.5 9.4c0-1.1-1.4-1.9-3.2-1.9s-3.2.8-3.2 2.1c0 1.3 1.3 1.8 3.2 2.2s3.2.9 3.2 2.2c0 1.3-1.4 2.1-3.2 2.1s-3.2-.8-3.2-1.9M17.3 5.8v1.7M17.3 16.5v1.7"/></svg></button>
   </div>
 </div>
 <div class="card"><div class="scroll brand-list-scroll"><table class="brand-table">
