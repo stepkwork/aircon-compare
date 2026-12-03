@@ -696,8 +696,6 @@ input[type=checkbox]:disabled{opacity:.45}
 @media(prefers-reduced-motion:reduce){.pin-dots.bad{animation:none}}
 .login-username{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
 .admin-login-form{display:block;margin:0}
-.price-open-row{display:flex;justify-content:flex-start;margin-bottom:10px}
-.mobile-prices-btn{display:none}
 .price-line{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--hdr);color:var(--fg);font:inherit;font-size:.82rem;cursor:pointer;text-align:left}
 .price-line b{font-weight:700}
 .price-line span{color:var(--muted);font-size:.76rem}
@@ -724,10 +722,6 @@ input[type=checkbox]:disabled{opacity:.45}
 .price-actions .price-save{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
 .price-actions button:disabled{opacity:.6;cursor:default}
 @media(max-width:600px){
-  .price-open-row{display:none}
-  .header-row{align-items:stretch}
-  .header-text{display:flex;flex-direction:column}
-  .mobile-prices-btn{display:block;margin-top:auto;align-self:flex-start;min-height:34px;padding:0 16px}
   .price-row-item{grid-template-columns:1fr 78px 34px}
   .price-row-item .pr-src{grid-column:1 / 4}
   .price-row-item .pr-amt{grid-column:1 / 3}
@@ -2510,7 +2504,6 @@ var filterPanel=filterOpen?html`<div class="filter-panel">
 </div>`:null;
 
 var allView=html`<div class="all-view">
-<div class="price-open-row"><button type="button" class="opt-btn price-open-btn" onClick=${function(){openPrices()}}>${t.prices}</button></div>
 <div class="bar options-bar">
 <input type="search" placeholder=${t.search} value=${q} onInput=${function(e){setQ(e.target.value)}} aria-label=${t.search}/>
 <button type="button" class="opt-btn desktop-options-button" aria-pressed=${filterOpen} onClick=${function(){setFilterOpen(!filterOpen)}}>${t.options}</button>
@@ -2522,6 +2515,7 @@ ${filterPanel}
     <button type="button" class="chip sort-button" onClick=${function(){setSortDir(sortDir==="az"?"za":"az")}} title="Sort A-Z / Z-A">${sortDir==="az"?"A–Z ↓":"Z–A ↑"}</button>
     <button type="button" class=${"chip"+(showModels?" on":"")} onClick=${function(){setShowModels(!showModels)}}>${t.showModels}</button>
     <button type="button" class=${"chip"+(showSelling?" on":"")} onClick=${function(){setShowSelling(!showSelling)}}>${t.showSelling}</button>
+    <button type="button" class="chip price-chip" onClick=${function(){openPrices()}}>${t.prices}</button>
   </div>
 </div>
 <div class="card"><div class="scroll brand-list-scroll"><table class="brand-table">
@@ -2610,7 +2604,6 @@ return html`<div class="wrap">
     <img class="brand-logo" src="toshiba-logo.png" alt="Toshiba" width="1241" height="235" />
     <h1>${t.title}</h1>
     <p class="sub">${t.sub}</p>
-    ${view==="all"?html`<button type="button" class="opt-btn mobile-prices-btn" onClick=${function(){openPrices()}}>${t.prices}</button>`:null}
   </div>
   <div class=${"header-controls"+(lang==="cn"?" chinese":"")}>
     <div class="lang-toggle" role="group" aria-label="Language">
