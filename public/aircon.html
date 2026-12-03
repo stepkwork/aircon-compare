@@ -662,6 +662,24 @@ input[type=checkbox]:disabled{opacity:.45}
 .tracker-series p.ok strong{color:#14753a}
 .tracker-series p.miss strong{color:var(--fg)}
 .tracker-empty{margin:0;color:var(--muted);font-size:.9rem}
+
+.hero{position:fixed;inset:0;z-index:1000;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#0b0b5c 0%,#06063a 38%,#02021a 72%,#010110 100%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:0 20px max(9vh,48px);font-family:inherit;opacity:1;transition:opacity .5s ease,transform .5s ease}
+.hero.leaving{opacity:0;transform:scale(1.04);pointer-events:none}
+.hero-ring{--d:max(112vw,80vh);position:absolute;left:50%;top:calc(62vh - var(--d));width:var(--d);height:var(--d);transform:translateX(-50%);border-radius:50%;border:5px solid #fff;background:radial-gradient(circle,rgba(20,20,170,.05) 55%,rgba(60,50,255,.45) 100%);box-shadow:0 0 14px 4px rgba(255,255,255,.95),0 0 60px 18px rgba(120,110,255,.8),0 0 160px 60px rgba(50,40,255,.55),inset 0 0 16px 3px rgba(255,255,255,.85),inset 0 0 120px 30px rgba(70,60,255,.6);animation:hero-pulse 6s ease-in-out infinite}
+.hero-arc{-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent);position:absolute;left:50%;bottom:30vh;width:min(70vw,640px);aspect-ratio:2/1;transform:translateX(-50%);border-radius:50% 50% 0 0/100% 100% 0 0;border:2px solid rgba(110,130,255,.55);border-bottom:0;box-shadow:0 0 40px rgba(80,90,255,.55);opacity:.7}
+.hero-arc.two{width:min(50vw,440px);bottom:28vh;opacity:.5}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero-inner{position:relative;z-index:2;max-width:760px;display:flex;flex-direction:column;align-items:center;gap:20px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);font-size:.75rem;font-weight:600;letter-spacing:.02em;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.hero-badge i{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff}
+.hero h1{margin:0;font-size:clamp(2.1rem,6.4vw,4.6rem);line-height:1.08;font-weight:600;letter-spacing:-.02em;text-shadow:0 2px 30px rgba(0,0,40,.6)}
+.hero p{margin:0;max-width:560px;color:rgba(255,255,255,.78);font-size:clamp(.92rem,1.6vw,1.05rem);line-height:1.55}
+.hero p.cn{margin-top:-8px;font-size:clamp(.85rem,1.4vw,.95rem);color:rgba(255,255,255,.6)}
+.hero-enter{margin-top:6px;display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 34px;border-radius:12px;border:0;background:#fff;color:#0a0a2e;font:inherit;font-size:1rem;font-weight:700;cursor:pointer;box-shadow:0 8px 30px rgba(90,80,255,.45);transition:transform .15s,box-shadow .15s}
+.hero-enter:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(110,100,255,.65)}
+.hero-enter:focus-visible{outline:3px solid #9aa4ff;outline-offset:3px}
+@keyframes hero-pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+@media(prefers-reduced-motion:reduce){.hero-ring{animation:none}.hero{transition:none}}
 </style></head><body>
 <div id="root"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
@@ -2865,6 +2883,56 @@ ${adminTab==="modelTable"?html`<section class="admin-section">
 </div>`:null}
 </div>`;
 }
-ReactDOM.createRoot(document.getElementById("root")).render(h(App));
+
+function Landing(props){
+  var canvasRef=React.useRef(null),leaveState=useState(false),leaving=leaveState[0],setLeaving=leaveState[1];
+  useEffect(function(){
+    var cv=canvasRef.current;if(!cv)return;
+    var ctx=cv.getContext("2d"),w=0,h=0,dpr=Math.min(window.devicePixelRatio||1,2),raf=0,dots=[];
+    var calm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function ringGeom(){var d=Math.max(w*1.12,h*.8);return {cx:w/2,cy:h*.62-d/2,r:d/2}}
+    function resize(){
+      w=window.innerWidth;h=window.innerHeight;cv.width=w*dpr;cv.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+      var g=ringGeom();dots=[];
+      for(var i=0;i<130;i++){
+        var a=Math.PI*(0.05+0.9*Math.random()),side=Math.random()<.5?-1:1;
+        dots.push({a:a,off:(Math.random()-.3)*90*Math.random(),size:Math.random()*1.6+.4,sp:(Math.random()*.0006+.0001)*side,tw:Math.random()*6.28,g:g});
+      }
+    }
+    function draw(t){
+      ctx.clearRect(0,0,w,h);var g=ringGeom();
+      for(var i=0;i<dots.length;i++){
+        var d=dots[i];if(!calm)d.a+=d.sp;
+        var rr=g.r+d.off,x=g.cx+Math.cos(d.a)*rr,y=g.cy+Math.sin(d.a)*rr;
+        if(x<-10||x>w+10||y<-10||y>h+10)continue;
+        var al=.35+.55*Math.abs(Math.sin(d.tw+t/900));
+        ctx.fillStyle="rgba(190,200,255,"+al.toFixed(2)+")";ctx.beginPath();ctx.arc(x,y,d.size,0,6.283);ctx.fill();
+      }
+      if(!calm)raf=requestAnimationFrame(draw);
+    }
+    resize();draw(0);window.addEventListener("resize",resize);
+    return function(){cancelAnimationFrame(raf);window.removeEventListener("resize",resize)};
+  },[]);
+  function enter(){setLeaving(true);setTimeout(props.onEnter,window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:450)}
+  return html`<section class=${"hero"+(leaving?" leaving":"")} aria-label="Welcome">
+    <div class="hero-ring" aria-hidden="true"></div>
+    <div class="hero-arc" aria-hidden="true"></div><div class="hero-arc two" aria-hidden="true"></div>
+    <canvas ref=${canvasRef} aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <span class="hero-badge"><i></i>Compare brands, models and specs side by side</span>
+      <h1>Find The Right Air Conditioner, Faster</h1>
+      <p>Compare brands, series, horsepower, efficiency and noise levels in one place, then pick with confidence.</p>
+      <p class="cn">轻松比较各品牌空调的型号、规格与能效</p>
+      <button type="button" class="hero-enter" onClick=${enter} autofocus>Enter <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </section>`;
+}
+function Root(){
+  var seen=false;try{seen=sessionStorage.getItem("ac-entered")==="1"}catch(e){}
+  var st=useState(seen),entered=st[0],setEntered=st[1];
+  function onEnter(){try{sessionStorage.setItem("ac-entered","1")}catch(e){}setEntered(true);window.scrollTo(0,0)}
+  return entered?h(App):h(Landing,{onEnter:onEnter});
+}
+ReactDOM.createRoot(document.getElementById("root")).render(h(Root));
 })();
 </script></body></html>
