@@ -694,6 +694,8 @@ input[type=checkbox]:disabled{opacity:.45}
 .pin-back:hover{color:#fff}
 @keyframes pin-shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 @media(prefers-reduced-motion:reduce){.pin-dots.bad{animation:none}}
+.login-username{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
+.admin-login-form{display:block;margin:0}
 </style></head><body>
 <div id="root"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
@@ -2514,9 +2516,8 @@ ${!adminAuth?html`<h2>Admin Login</h2>
 <label class="font-choice-label">Font</label>
 <${AdminPicker} label="Font" value=${fontFamily} options=${window.AIRCON_FONT_OPTIONS.map(function(font){return {value:font,label:font}})} onChange=${function(nextFont){window.setAirconFont(nextFont,true);setFontFamily(nextFont)}}/>
 <label class="font-choice-label login-password-label">Password</label>
-<input type="password" placeholder="Password" value=${adminPw} onInput=${function(e){setAdminPw(e.target.value)}} />
-<div class="row" style=${{marginTop:"8px"}}>
-<button type="button" class="primary" onClick=${async function(){
+<form class="admin-login-form" method="post" action="/api/admin/login" onSubmit=${async function(ev){
+  ev.preventDefault();
   try{
     var response=await fetch("/api/admin/login",{
       method:"POST",
@@ -2531,9 +2532,14 @@ ${!adminAuth?html`<h2>Admin Login</h2>
   }catch(err){
     alert("Admin login failed: "+err.message);
   }
-}}>Login</button>
+}}>
+<input class="login-username" type="text" name="username" autocomplete="username" value="admin" tabindex="-1" aria-hidden="true" readonly />
+<input type="password" name="password" id="admin-password" placeholder="Password" autocomplete="current-password" value=${adminPw} onInput=${function(e){setAdminPw(e.target.value)}} />
+<div class="row" style=${{marginTop:"8px"}}>
+<button type="submit" class="primary">Login</button>
 <button type="button" onClick=${function(){setShowAdmin(false)}}>Cancel</button>
 </div>
+</form>
 `:html`<h2>${t.adminDashboard}</h2>
 <p class="admin-subtitle">Manage the comparison catalog.</p>
 <div class=${"admin-tabs"+(adminScrolled?" is-scrolled":"")} role="tablist" aria-label="Catalog sections">
@@ -2905,6 +2911,12 @@ function Landing(props){
   var pinBadState=useState(false),pinBad=pinBadState[0],setPinBad=pinBadState[1];
   var pinRef=React.useRef(null);
   useEffect(function(){if(pinStep&&pinRef.current)pinRef.current.focus()},[pinStep]);
+  useEffect(function(){
+    if(pinStep)return;
+    function onKey(e){if(e.key==="Enter"&&!e.repeat){e.preventDefault();setPinStep(true)}}
+    window.addEventListener("keydown",onKey);
+    return function(){window.removeEventListener("keydown",onKey)};
+  },[pinStep]);
   function submitPin(value){
     if(value==="1048"){enter();return}
     setPinBad(true);setPin("");
@@ -2942,17 +2954,17 @@ function Landing(props){
     <div class="hero-ring" aria-hidden="true"></div>
     <div class="hero-arc" aria-hidden="true"></div><div class="hero-arc two" aria-hidden="true"></div>
     <canvas ref=${canvasRef} aria-hidden="true"></canvas>
-    ${pinStep?html`<form class="hero-inner hero-pin" onSubmit=${function(e){e.preventDefault();if(pin.length===4)submitPin(pin)}}>
+    ${pinStep?html`<div class="hero-inner hero-pin">
       <span class="hero-badge"><i></i>Comfortable Air Matters</span>
       <h1 class="pin-title">Enter PIN</h1>
       <p>Type the 4-digit PIN to continue.</p>
       <div class=${"pin-dots"+(pinBad?" bad":"")} onClick=${function(){if(pinRef.current)pinRef.current.focus()}}>
         ${[0,1,2,3].map(function(i){return html`<span class=${"pin-dot"+(i<pin.length?" on":"")}></span>`})}
-        <input ref=${pinRef} class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" aria-label="4-digit PIN" value=${pin} onInput=${function(e){var v=e.target.value.replace(/\D/g,"").slice(0,4);setPin(v);setPinBad(false);if(v.length===4)submitPin(v)}} />
+        <input ref=${pinRef} class="pin-input" type="text" name="welcome-code" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" maxlength="4" aria-label="4-digit code" value=${pin} onInput=${function(e){var v=e.target.value.replace(/\D/g,"").slice(0,4);setPin(v);setPinBad(false);if(v.length===4)submitPin(v)}} onKeyDown=${function(e){if(e.key==="Enter"&&pin.length===4)submitPin(pin)}} />
       </div>
       <p class="pin-msg" role="alert">${pinBad?"Incorrect PIN. Try again.":" "}</p>
       <button type="button" class="pin-back" onClick=${function(){setPinStep(false);setPin("")}}>Back</button>
-    </form>`:html`<div class="hero-inner">
+    </div>`:html`<div class="hero-inner">
       <span class="hero-badge"><i></i>Comfortable Air Matters</span>
       <h1>Find The Right<br/>Air Conditioner</h1>
       <p>Compare brands, series, horsepower, efficiency and price <br/>in one place.</p>
