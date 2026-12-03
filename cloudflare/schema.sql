@@ -13,3 +13,9 @@ CREATE TABLE IF NOT EXISTS ai_usage (
   neurons REAL NOT NULL DEFAULT 0,
   PRIMARY KEY (day, kind)
 );
+
+CREATE TABLE IF NOT EXISTS model_prices (
+  model_key TEXT PRIMARY KEY,
+  prices TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);

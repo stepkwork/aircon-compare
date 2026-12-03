@@ -466,6 +466,97 @@ function closeJson(text) {
   return out + stack.reverse().join("");
 }
 
+const MAX_PRICE_REQUEST_BYTES = 12_000;
+const MAX_PRICES_PER_MODEL = 20;
+const PRICE_CURRENCIES = ["RM", "SGD", "USD", "CNY"];
+
+async function ensurePriceTable(env) {
+  await env.DB.prepare(
+    "CREATE TABLE IF NOT EXISTS model_prices (model_key TEXT PRIMARY KEY, prices TEXT NOT NULL, updated_at TEXT NOT NULL)",
+  ).run();
+}
+
+function cleanPriceEntries(list) {
+  if (!Array.isArray(list) || list.length > MAX_PRICES_PER_MODEL) return null;
+  const out = [];
+  for (const item of list) {
+    if (!item || typeof item !== "object") return null;
+    const source = typeof item.source === "string" ? item.source.trim().slice(0, 60) : "";
+    const amount = Number(item.price);
+    if (!source || !Number.isFinite(amount) || amount <= 0 || amount > 10_000_000) return null;
+    const cur = PRICE_CURRENCIES.includes(item.cur) ? item.cur : "RM";
+    let url = typeof item.url === "string" ? item.url.trim().slice(0, 300) : "";
+    if (url) {
+      try {
+        const parsed = new URL(url);
+        if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+        url = parsed.toString();
+      } catch {
+        return null;
+      }
+    }
+    out.push({ source, price: Math.round(amount * 100) / 100, cur, url });
+  }
+  return out;
+}
+
+async function listPrices(env) {
+  try {
+    await ensurePriceTable(env);
+    const { results } = await env.DB.prepare("SELECT model_key, prices, updated_at FROM model_prices").all();
+    const prices = {};
+    for (const row of results || []) {
+      try {
+        prices[row.model_key] = { list: JSON.parse(row.prices), updatedAt: row.updated_at };
+      } catch {
+        /* skip a corrupt row */
+      }
+    }
+    return json({ prices });
+  } catch (error) {
+    console.error("[aircon-compare] Could not read prices:", error);
+    return json({ error: "Prices are not available right now." }, 502);
+  }
+}
+
+async function savePrices(request, env) {
+  if (!hasSameOrigin(request)) return json({ error: "Forbidden" }, 403);
+  if (Number(request.headers.get("content-length") || 0) > MAX_PRICE_REQUEST_BYTES) {
+    return json({ error: "Request is too large" }, 413);
+  }
+  let body;
+  try {
+    const raw = await request.text();
+    if (new TextEncoder().encode(raw).byteLength > MAX_PRICE_REQUEST_BYTES) {
+      return json({ error: "Request is too large" }, 413);
+    }
+    body = JSON.parse(raw);
+  } catch {
+    return json({ error: "Invalid JSON" }, 400);
+  }
+  const key = typeof body?.key === "string" ? body.key.trim() : "";
+  if (!key || key.length > 200) return json({ error: "Choose a model first" }, 400);
+  const list = cleanPriceEntries(body.prices);
+  if (!list) {
+    return json({ error: `Each price needs a dealer or platform and a price above 0 (max ${MAX_PRICES_PER_MODEL}).` }, 400);
+  }
+  try {
+    await ensurePriceTable(env);
+    if (!list.length) {
+      await env.DB.prepare("DELETE FROM model_prices WHERE model_key = ?1").bind(key).run();
+      return json({ key, list: [], updatedAt: null });
+    }
+    const updatedAt = new Date().toISOString();
+    await env.DB.prepare(
+      "INSERT INTO model_prices (model_key, prices, updated_at) VALUES (?1, ?2, ?3) ON CONFLICT(model_key) DO UPDATE SET prices = ?2, updated_at = ?3",
+    ).bind(key, JSON.stringify(list), updatedAt).run();
+    return json({ key, list, updatedAt });
+  } catch (error) {
+    console.error("[aircon-compare] Could not save prices:", error);
+    return json({ error: "Could not save prices. Please try again." }, 502);
+  }
+}
+
 function usageDay(now = Date.now()) {
   return new Date(now).toISOString().slice(0, 10);
 }
@@ -640,6 +731,14 @@ async function autofillSpecs(request, env) {
 
 async function handleApi(request, env) {
   const { pathname } = new URL(request.url);
+
+  if (pathname === "/api/prices" && request.method === "GET") {
+    return listPrices(env);
+  }
+
+  if (pathname === "/api/prices" && request.method === "POST") {
+    return savePrices(request, env);
+  }
 
   if (pathname === "/api/data" && request.method === "GET") {
     const row = await env.DB.prepare("SELECT payload FROM site_data WHERE id = 1").first();
