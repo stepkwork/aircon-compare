@@ -673,12 +673,13 @@ input[type=checkbox]:disabled{opacity:.45}
 .hero-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);font-size:.75rem;font-weight:600;letter-spacing:.02em;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .hero-badge i{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff}
 .hero h1{margin:0;font-size:clamp(2.1rem,6.4vw,4.6rem);line-height:1.08;font-weight:600;letter-spacing:-.02em;text-shadow:0 2px 30px rgba(40,0,0,.6)}
-.hero p{margin:0;max-width:560px;color:rgba(255,255,255,.78);font-size:clamp(.92rem,1.6vw,1.05rem);line-height:1.55}
+.hero p{margin:0;max-width:640px;color:rgba(255,255,255,.78);font-size:clamp(.92rem,1.6vw,1.05rem);line-height:1.55}
 .hero p.cn{margin-top:-8px;font-size:clamp(.85rem,1.4vw,.95rem);color:rgba(255,255,255,.6)}
 .hero-enter{margin-top:6px;display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 34px;border-radius:12px;border:0;background:#fff;color:#2e0a0a;font:inherit;font-size:1rem;font-weight:700;cursor:pointer;box-shadow:0 8px 30px rgba(255,40,40,.45);transition:transform .15s,box-shadow .15s}
 .hero-enter:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(255,60,60,.65)}
 .hero-enter:focus-visible{outline:3px solid #ff9a9a;outline-offset:3px}
 @keyframes hero-pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+@media(max-width:600px){.hero p br{display:none}}
 @media(prefers-reduced-motion:reduce){.hero-ring{animation:none}.hero{transition:none}}
 </style></head><body>
 <div id="root"></div>
@@ -2921,7 +2922,7 @@ function Landing(props){
     <div class="hero-inner">
       <span class="hero-badge"><i></i>COMFORTABLE AIR MATTERS</span>
       <h1>Find The Right<br/>Air Conditioner</h1>
-      <p>Compare brands, series, horsepower, efficiency and price in one place.</p>
+      <p>Compare brands, series, horsepower, efficiency and price <br/>in one place.</p>
       <button type="button" class="hero-enter" onClick=${enter} autofocus>Enter <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
   </section>`;
