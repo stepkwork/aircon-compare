@@ -700,7 +700,7 @@ input[type=checkbox]:disabled{opacity:.45}
 .price-line b{font-weight:700}
 .price-line span{color:var(--muted);font-size:.76rem}
 .price-line:hover{border-color:var(--accent);color:var(--accent)}
-.price-overlay{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.price-overlay{position:fixed;inset:0;z-index:210;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .price-modal{width:min(640px,100%);max-height:92vh;overflow:auto;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 24px 70px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:8px}
 .price-head{display:flex;justify-content:space-between;align-items:center}
 .price-head h2{margin:0;font-size:1.15rem}
@@ -732,6 +732,10 @@ input[type=checkbox]:disabled{opacity:.45}
 .bottom-bar .btn-market.btn-compare:not(:disabled){background:#000;border-color:#000;color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.18)}
 :root[data-theme="dark"] .bottom-bar .btn-market.btn-compare:not(:disabled){background:#fff;border-color:#fff;color:#000;box-shadow:0 8px 20px rgba(255,255,255,.18)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .bottom-bar .btn-market.btn-compare:not(:disabled){background:#fff;border-color:#fff;color:#000;box-shadow:0 8px 20px rgba(255,255,255,.18)}}
+
+.price-modal .model-select-wrap,.price-modal .model-select{max-width:none;width:100%}
+.price-modal .model-select{height:44px;min-height:44px;padding:0 34px 0 12px;border-radius:10px;font-size:.9rem;display:flex;align-items:center;margin-bottom:0}
+.price-modal .pr-cur .model-select{padding:0 28px 0 12px}
 </style></head><body>
 <div id="root"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
@@ -1605,15 +1609,15 @@ if(pricePanel){
   pricePanelView=html`<div class="price-overlay" onClick=${function(){setPricePanel(false)}}><div class="price-modal" role="dialog" aria-modal="true" aria-label="Model prices" onClick=${function(e){e.stopPropagation()}}>
     <div class="price-head"><h2>Model prices</h2><button type="button" class="price-x" aria-label="Close" onClick=${function(){setPricePanel(false)}}>×</button></div>
     <p class="price-help">Add one price per dealer or platform. A model can have several.</p>
-    <label class="price-label" for="pc-brand">Brand</label>
-    <select id="pc-brand" value=${pcSel.brand} onChange=${function(e){pickPriceModel(e.target.value,0,0)}}>${brandsData.slice().sort(function(a,b){return a.b.localeCompare(b.b)}).map(function(b){return html`<option value=${b.b}>${b.b}</option>`})}</select>
-    <label class="price-label" for="pc-series">Series</label>
-    <select id="pc-series" value=${String(pcSel.sIdx)} onChange=${function(e){pickPriceModel(pcSel.brand,+e.target.value,0)}}>${pcSeriesList.map(function(sr,i){return html`<option value=${String(i)}>${lang==="cn"?sr.nCn:sr.nEn}</option>`})}</select>
-    <label class="price-label" for="pc-model">Model</label>
-    <select id="pc-model" value=${String(pcSel.mIdx)} onChange=${function(e){pickPriceModel(pcSel.brand,pcSel.sIdx,+e.target.value)}}>${pcModels.map(function(x,i){return html`<option value=${String(i)}>${x.hp+" HP "+(x.in||x.code||"")+(x.out?" / "+x.out:"")}</option>`})}</select>
+    <label class="price-label">Brand</label>
+    <${AdminPicker} label="Brand" value=${pcSel.brand} options=${brandsData.slice().sort(function(a,b){return a.b.localeCompare(b.b)}).map(function(b){return {value:b.b,label:b.b}})} onChange=${function(v){pickPriceModel(v,0,0)}}/>
+    <label class="price-label">Series</label>
+    <${AdminPicker} label="Series" value=${pcSel.sIdx} options=${pcSeriesList.map(function(sr,i){return {value:i,label:lang==="cn"?sr.nCn:sr.nEn}})} onChange=${function(v){pickPriceModel(pcSel.brand,+v,0)}}/>
+    <label class="price-label">Model</label>
+    <${AdminPicker} label="Model" value=${pcSel.mIdx} options=${pcModels.map(function(x,i){return {value:i,label:x.hp+" HP "+(x.in||x.code||"")+(x.out?" / "+x.out:"")}})} onChange=${function(v){pickPriceModel(pcSel.brand,pcSel.sIdx,+v)}}/>
     <div class="price-rows">${pcDraft.map(function(r,i){return html`<div class="price-row-item">
       <input class="pr-src" type="text" maxlength="60" placeholder="Dealer or platform (e.g. Shopee)" aria-label="Dealer or platform" value=${r.source} onInput=${function(e){updateDraft(i,"source",e.target.value)}} />
-      <select class="pr-cur" aria-label="Currency" value=${r.cur} onChange=${function(e){updateDraft(i,"cur",e.target.value)}}>${PRICE_CURS.map(function(c){return html`<option value=${c}>${c}</option>`})}</select>
+      <div class="pr-cur"><${AdminPicker} label="Currency" value=${r.cur} options=${PRICE_CURS.map(function(c){return {value:c,label:c}})} onChange=${function(v){updateDraft(i,"cur",v)}}/></div>
       <input class="pr-amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Price" aria-label="Price" value=${r.price} onInput=${function(e){updateDraft(i,"price",e.target.value)}} />
       <input class="pr-url" type="url" maxlength="300" placeholder="Link (optional)" aria-label="Link" value=${r.url} onInput=${function(e){updateDraft(i,"url",e.target.value)}} />
       <button type="button" class="pr-del" aria-label="Remove this price" onClick=${function(){setPcDraft(function(rows){return rows.filter(function(_,k){return k!==i})});setPcMsg(null)}}>×</button>
