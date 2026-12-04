@@ -736,6 +736,14 @@ input[type=checkbox]:disabled{opacity:.45}
 .price-modal .model-select-wrap,.price-modal .model-select{max-width:none;width:100%}
 .price-modal .model-select{height:44px;min-height:44px;padding:0 34px 0 12px;border-radius:10px;font-size:.9rem;display:flex;align-items:center;margin-bottom:0}
 .price-modal .pr-cur .model-select{padding:0 28px 0 12px}
+.price-list{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.price-list-item{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--hdr)}
+.pl-main{display:flex;align-items:center;gap:8px;min-width:0}
+.pl-src{font-weight:600;overflow-wrap:anywhere}
+.pl-best{font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#ff0000;color:#fff}
+.pl-amt{font-weight:700;font-size:1.05rem;text-align:right}
+.pl-link{grid-column:1 / 3;font-size:.8rem;color:var(--accent);text-decoration:underline;justify-self:start}
+.price-list-modal{width:min(460px,100%)}
 </style></head><body>
 <div id="root"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
@@ -1554,6 +1562,7 @@ var pcDraftState=useState([]),pcDraft=pcDraftState[0],setPcDraft=pcDraftState[1]
 var pcBusyState=useState(false),pcBusy=pcBusyState[0],setPcBusy=pcBusyState[1];
 var pcMsgState=useState(null),pcMsg=pcMsgState[0],setPcMsg=pcMsgState[1];
 var PRICE_CURS=["RM","SGD","USD","CNY"];
+var priceViewState=useState(null),priceView=priceViewState[0],setPriceView=priceViewState[1];
 function priceKeyFor(brand,m){return m?brand+"|"+(m.in||m.out||""):""}
 function loadPrices(){fetch("/api/prices").then(function(r){return r.ok?r.json():null}).then(function(d){if(d&&d.prices)setPrices(d.prices)}).catch(function(){})}
 useEffect(function(){loadPrices()},[]);
@@ -1598,9 +1607,28 @@ function priceLine(brand,model){
   if(!list.length)return null;
   var cur=PRICE_CURS.filter(function(c){return list.some(function(x){return x.cur===c})})[0]||list[0].cur;
   var low=Math.min.apply(null,list.filter(function(x){return x.cur===cur}).map(function(x){return x.price}));
-  return html`<button type="button" class="price-line" onClick=${function(){openPrices(brand,model)}}><b>From ${formatMoney(low,cur)}</b><span>${list.length} price${list.length===1?"":"s"}</span></button>`;
+  return html`<button type="button" class="price-line" onClick=${function(){setPriceView({brand:brand,model:model})}}><b>From ${formatMoney(low,cur)}</b><span>${list.length} price${list.length===1?"":"s"}</span></button>`;
 }
 function updateDraft(i,field,value){setPcDraft(function(rows){return rows.map(function(r,k){if(k!==i)return r;var n=Object.assign({},r);n[field]=value;return n})});setPcMsg(null)}
+function renderPriceList(){
+  if(!priceView)return null;
+  var key=priceKeyFor(priceView.brand,priceView.model),entry=prices[key],list=entry&&entry.list?entry.list.slice():[];
+  list.sort(function(a,b){var ca=PRICE_CURS.indexOf(a.cur),cb=PRICE_CURS.indexOf(b.cur);return ca!==cb?ca-cb:a.price-b.price});
+  var m=priceView.model,title=(m.hp?m.hp+" HP ":"")+(m.in||m.code||"")+(m.out?" / "+m.out:"");
+  var stamp=entry&&entry.updatedAt?new Date(entry.updatedAt).toLocaleString():"";
+  var lowest={};list.forEach(function(x){if(lowest[x.cur]==null||x.price<lowest[x.cur])lowest[x.cur]=x.price});
+  return html`<div class="price-overlay" onClick=${function(){setPriceView(null)}}><div class="price-modal price-list-modal" role="dialog" aria-modal="true" aria-label="Listed prices" onClick=${function(e){e.stopPropagation()}}>
+    <div class="price-head"><h2>Listed prices</h2><button type="button" class="price-x" aria-label="Close" onClick=${function(){setPriceView(null)}}>×</button></div>
+    <p class="price-help"><b>${priceView.brand}</b> · ${title}</p>
+    ${list.length?html`<ul class="price-list">${list.map(function(x){return html`<li class="price-list-item">
+      <div class="pl-main"><span class="pl-src">${x.source}</span>${lowest[x.cur]===x.price&&list.filter(function(y){return y.cur===x.cur}).length>1?html`<span class="pl-best">Lowest</span>`:null}</div>
+      <div class="pl-amt">${formatMoney(x.price,x.cur)}</div>
+      ${x.url?html`<a class="pl-link" href=${x.url} target="_blank" rel="noopener noreferrer nofollow">Open link</a>`:null}
+    </li>`})}</ul>`:html`<p class="price-help">No prices listed yet.</p>`}
+    ${stamp?html`<div class="price-stamp">Last updated ${stamp}</div>`:null}
+    <div class="price-actions"><button type="button" onClick=${function(){setPriceView(null)}}>Close</button></div>
+  </div></div>`;
+}
 function renderPricePanel(){
 var pricePanelView=null;
 if(pricePanel){
@@ -2636,6 +2664,7 @@ return html`<div class="wrap">
   </div>
 </div>
 ${renderPricePanel()}
+${renderPriceList()}
 ${view==="all"?allView:cmpView}
 ${showAdmin?html`<div class="admin-overlay" onClick=${function(){setShowAdmin(false)}}>
 <div class="admin-modal" onClick=${function(e){e.stopPropagation()}} onScroll=${function(e){setAdminScrolled(e.currentTarget.scrollTop>24)}}>
