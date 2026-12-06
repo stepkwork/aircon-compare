@@ -5,7 +5,7 @@ Working notes for Claude on this repo. Read this file before every edit, and upd
 ## Project
 - Repo `stepkwork/aircon-compare`. Branch: `main` (push straight to `main`).
 - Main app: `public/aircon.html` (single file, React + htm, no build step). Backend: `cloudflare/worker.js` (Worker + D1 `DB` + Workers AI `AI`). Config: `wrangler.jsonc`. Schema: `cloudflare/schema.sql`.
-- Deploy is manual by the user: `npx wrangler deploy`, then hard-refresh (Ctrl+Shift+R). Remind them after every push.
+- Deploy is automatic: after a push to `main` the site updates itself. Do NOT tell the user to run `npx wrangler deploy` (user confirmed). A hard-refresh (Ctrl+Shift+R) may still help if they see the old page.
 
 ## Rules for editing
 - Read this file first. Then read the code you are about to change; do not edit from memory.
@@ -35,7 +35,6 @@ Working notes for Claude on this repo. Read this file before every edit, and upd
 - Removed the "Add market price" button (bottom bar, shared by mobile and desktop) and its `.btn-market` CSS. `openPrices()` and the price panel/list code are kept but nothing calls `openPrices()` now, so prices can no longer be added from the main page UI.
 
 ## Next / open
-- User must run `npx wrangler deploy` for the latest pushes to go live.
 - Decide how prices get added now that the main-page button is gone (admin-only entry, or restore a button). Price editing API is still public. If wrong prices appear, make it admin-only.
 - Optional: clearer "admin login expired" message instead of "Unauthorized".
 - Optional: pasted-text reader for the one-item-per-line (label line, value line) format.
