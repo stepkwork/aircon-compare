@@ -729,9 +729,6 @@ input[type=checkbox]:disabled{opacity:.45}
 }
 .bottom-bar{flex-direction:column;align-items:center;gap:10px}
 .bottom-bar .btn-compare{min-width:min(100%,260px)}
-.bottom-bar .btn-market.btn-compare:not(:disabled){background:#000;border-color:#000;color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.18)}
-:root[data-theme="dark"] .bottom-bar .btn-market.btn-compare:not(:disabled){background:#fff;border-color:#fff;color:#000;box-shadow:0 8px 20px rgba(255,255,255,.18)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .bottom-bar .btn-market.btn-compare:not(:disabled){background:#fff;border-color:#fff;color:#000;box-shadow:0 8px 20px rgba(255,255,255,.18)}}
 
 .price-modal .model-select-wrap,.price-modal .model-select{max-width:none;width:100%}
 .price-modal .model-select{height:44px;min-height:44px;padding:0 34px 0 12px;border-radius:10px;font-size:.9rem;display:flex;align-items:center;margin-bottom:0}
@@ -2575,7 +2572,6 @@ ${showModels?html`<td data-label=${t.models}>${ModelDropdown(d)}</td>`:null}
 <button type="button" class="btn-compare" disabled=${!sel.length} onClick=${function(){setView("cmp")}}>
 ${t.compareSelected(sel.length)}
 </button>
-<button type="button" class="btn-compare btn-market" onClick=${function(){openPrices()}}>${lang==="cn"?"添加市场价格":"Add market price"}</button>
 </div>
 </div>`;
 
