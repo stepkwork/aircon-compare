@@ -31,11 +31,11 @@ Working notes for Claude on this repo. Read this file before every edit, and upd
 - Main page: "Go to bottom" button above "Back to top".
 - Welcome hero: red glow theme, badge "Comfortable Air Matters", headline "Find The Right / Air Conditioner", Enter button (also Enter key), then PIN screen. PIN is `1048`, remembered per tab session (`sessionStorage ac-entered`). Client-side only, not real security.
 - Chrome password prompts fixed: PIN box is a plain text field; admin login is a proper form with hidden username.
-- Prices feature: (the "Add market price" button was later removed, see below) black/white button under "Compare selected" was; price panel with admin-style pickers; `/api/prices` GET/POST (`model_prices` table, auto-created, anyone can edit by user's choice); card line "From RM ... · n prices" opens a read-only "Listed prices" window. No "+ Add price" line on cards.
-- Removed the "Add market price" button (bottom bar, shared by mobile and desktop) and its `.btn-market` CSS. `openPrices()` and the price panel/list code are kept but nothing calls `openPrices()` now, so prices can no longer be added from the main page UI.
+- Prices feature: black/white "Add market price" button (now beside Options, see below); price panel with admin-style pickers; `/api/prices` GET/POST (`model_prices` table, auto-created, anyone can edit by user's choice); card line "From RM ... · n prices" opens a read-only "Listed prices" window. No "+ Add price" line on cards.
+- Moved the "Add market price" button from the bottom bar (removed, with its `.btn-market` CSS) to sit beside "Options" in `.options-actions` (inside `.options-bar`). Desktop: Options + Add market price at the right of the search box. Phone (max-width 600px): Options moved out of the narrow header column (old `.mobile-options-button` removed) into a row under the search box, side by side with Add market price. Not rendered in a browser (no network for CDN React in the sandbox), so check phone and desktop, light and dark, after it goes live.
 
 ## Next / open
-- Decide how prices get added now that the main-page button is gone (admin-only entry, or restore a button). Price editing API is still public. If wrong prices appear, make it admin-only.
+- Price editing API is still public. If wrong prices appear, make it admin-only.
 - Optional: clearer "admin login expired" message instead of "Unauthorized".
 - Optional: pasted-text reader for the one-item-per-line (label line, value line) format.
 - Optional: check phone view in dark mode for the Prices features (only light was tested).

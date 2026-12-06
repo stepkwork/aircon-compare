@@ -115,7 +115,11 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);padding:0
 .theme-toggle{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--fg);font:inherit;font-size:1.35rem;line-height:1;cursor:pointer}
 .theme-toggle svg{width:22px;height:22px;display:block}
 .theme-toggle:hover{border-color:var(--accent);background:var(--hdr)}
-.mobile-options-button{display:none}
+.options-actions{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.options-actions .opt-btn{white-space:nowrap}
+.options-bar .opt-btn.market-btn{background-color:#000;border-color:#000;color:#fff}
+:root[data-theme="dark"] .options-bar .opt-btn.market-btn{background-color:#fff;border-color:#fff;color:#000}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .options-bar .opt-btn.market-btn{background-color:#fff;border-color:#fff;color:#000}}
 .admin-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;display:flex;align-items:center;justify-content:center}
 .admin-modal{--line:#cbd0d6;background:var(--surface);border-radius:14px;padding:24px;max-width:900px;width:min(94vw,900px);max-height:90vh;overflow:auto}
 .admin-modal h2{margin:0 0 4px}
@@ -204,8 +208,9 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);padding:0
 @media(max-width:600px){
   .options-bar{flex-direction:column;align-items:stretch;gap:10px}
   .options-bar input{flex:0 0 auto;width:100%}
-  .options-bar .desktop-options-button{display:none}
-  .header-controls .mobile-options-button{display:block;width:100%;min-height:34px}
+  .options-actions{width:100%}
+  .options-actions .opt-btn{flex:1 1 0;min-height:34px;padding-inline:8px}
+  .options-bar .desktop-options-button{padding-left:8px}
   .all-view-toolbar{gap:4px}
   .all-view-controls{gap:clamp(3px,1.5vw,6px)}
   .all-view-controls .chip{padding-inline:clamp(5px,1.8vw,8px);font-size:clamp(.6rem,3.4vw,.78rem);letter-spacing:-.025em}
@@ -2539,7 +2544,10 @@ var filterPanel=filterOpen?html`<div class="filter-panel">
 var allView=html`<div class="all-view">
 <div class="bar options-bar">
 <input type="search" placeholder=${t.search} value=${q} onInput=${function(e){setQ(e.target.value)}} aria-label=${t.search}/>
+<div class="options-actions">
 <button type="button" class="opt-btn desktop-options-button" aria-pressed=${filterOpen} onClick=${function(){setFilterOpen(!filterOpen)}}>${t.options}</button>
+<button type="button" class="opt-btn market-btn" onClick=${function(){openPrices()}}>${lang==="cn"?"添加市场价格":"Add market price"}</button>
+</div>
 </div>
 ${filterPanel}
 <div class="all-view-toolbar">
@@ -2656,7 +2664,6 @@ return html`<div class="wrap">
         ${theme==="dark"?html`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"/> </svg>`:html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z" fill="currentColor"/><path d="M15.5 3.5v4m-2-2h4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"/></svg>`}
       </button>
     </div>
-    ${view==="all"?html`<button type="button" class="opt-btn mobile-options-button" aria-pressed=${filterOpen} onClick=${function(){setFilterOpen(!filterOpen)}}>${t.options}</button>`:null}
   </div>
 </div>
 ${renderPricePanel()}
