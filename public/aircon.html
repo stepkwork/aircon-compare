@@ -712,8 +712,12 @@ input[type=checkbox]:disabled{opacity:.45}
 .price-label{font-size:.78rem;font-weight:600;color:var(--muted);margin-top:4px}
 .price-modal select,.price-modal input{width:100%;box-sizing:border-box;height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--hdr);color:var(--fg);font:inherit;font-size:.9rem}
 .price-rows{display:flex;flex-direction:column;gap:10px;margin-top:8px}
-.price-row-item{display:grid;grid-template-columns:1.4fr 84px 1fr 34px;gap:8px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px}
+.price-row-item{display:grid;grid-template-columns:1.4fr 1fr 34px;gap:8px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px}
 .price-row-item .pr-url{grid-column:1 / 4}
+.price-row-item .pr-del{grid-column:3;grid-row:1}
+.pr-amt-wrap{position:relative;min-width:0}
+.pr-rm{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:.9rem;color:var(--muted);pointer-events:none}
+.price-modal .pr-amt-wrap input{padding-left:42px}
 .price-add{align-self:flex-start;padding:8px 14px;border-radius:10px;border:1px dashed var(--line);background:transparent;color:var(--fg);font:inherit;cursor:pointer}
 .price-msg{padding:9px 12px;border-radius:10px;font-size:.88rem}
 .price-msg.ok{background:rgba(30,160,90,.15)}
@@ -726,7 +730,7 @@ input[type=checkbox]:disabled{opacity:.45}
 @media(max-width:600px){
   .price-row-item{grid-template-columns:1fr 78px 34px}
   .price-row-item .pr-src{grid-column:1 / 4}
-  .price-row-item .pr-amt{grid-column:1 / 3}
+  .price-row-item .pr-amt-wrap{grid-column:1 / 3}
   .price-row-item .pr-url{grid-column:1 / 4}
   .price-row-item .pr-del{grid-column:3;grid-row:2}
 }
@@ -735,7 +739,6 @@ input[type=checkbox]:disabled{opacity:.45}
 
 .price-modal .model-select-wrap,.price-modal .model-select{max-width:none;width:100%}
 .price-modal .model-select{height:44px;min-height:44px;padding:0 34px 0 12px;border-radius:10px;font-size:.9rem;display:flex;align-items:center;margin-bottom:0}
-.price-modal .pr-cur .model-select{padding:0 28px 0 12px}
 .price-list{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
 .price-list-item{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--hdr)}
 .pl-main{display:flex;align-items:center;gap:8px;min-width:0}
@@ -1568,7 +1571,7 @@ function loadPrices(){fetch("/api/prices").then(function(r){return r.ok?r.json()
 useEffect(function(){loadPrices()},[]);
 function draftFromSaved(key){
   var saved=prices[key]&&prices[key].list?prices[key].list:[];
-  var rows=saved.map(function(x){return {source:x.source,price:String(x.price),cur:x.cur||"RM",url:x.url||""}});
+  var rows=saved.map(function(x){return {source:x.source,price:String(x.price),cur:"RM",url:x.url||""}});
   return rows.length?rows:[{source:"",price:"",cur:"RM",url:""}];
 }
 function pickPriceModel(brand,sIdx,mIdx){
@@ -1589,10 +1592,10 @@ function savePricesNow(){
   if(!m){setPcMsg({bad:true,text:"Choose a model first."});return}
   var rows=pcDraft.filter(function(r){return r.source.trim()||String(r.price).trim()||r.url.trim()});
   for(var i=0;i<rows.length;i++){
-    if(!rows[i].source.trim()||!(Number(rows[i].price)>0)){setPcMsg({bad:true,text:"Each price needs a dealer or platform name and a price above 0."});return}
+    if(!rows[i].source.trim()||!(Number(rows[i].price)>0)){setPcMsg({bad:true,text:"Each price needs a dealer or online name and a price above 0."});return}
   }
   var key=priceKeyFor(pcSel.brand,m);setPcBusy(true);setPcMsg(null);
-  fetch("/api/prices",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key:key,prices:rows.map(function(r){return {source:r.source.trim(),price:Number(r.price),cur:r.cur,url:r.url.trim()}})})})
+  fetch("/api/prices",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key:key,prices:rows.map(function(r){return {source:r.source.trim(),price:Number(r.price),cur:"RM",url:r.url.trim()}})})})
   .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d}})})
   .then(function(res){
     if(!res.ok)throw new Error(res.d.error||"Could not save.");
@@ -1636,7 +1639,7 @@ if(pricePanel){
   var pcStamp=(function(){var m=pcModels[pcSel.mIdx],e=m&&prices[priceKeyFor(pcSel.brand,m)];return e&&e.updatedAt?new Date(e.updatedAt).toLocaleString():""})();
   pricePanelView=html`<div class="price-overlay" onClick=${function(){setPricePanel(false)}}><div class="price-modal" role="dialog" aria-modal="true" aria-label="Model prices" onClick=${function(e){e.stopPropagation()}}>
     <div class="price-head"><h2>Model prices</h2><button type="button" class="price-x" aria-label="Close" onClick=${function(){setPricePanel(false)}}>×</button></div>
-    <p class="price-help">Add one price per dealer or platform. A model can have several.</p>
+    <p class="price-help">Add one price per dealer or online. A model can have several.</p>
     <label class="price-label">Brand</label>
     <${AdminPicker} label="Brand" value=${pcSel.brand} options=${brandsData.slice().sort(function(a,b){return a.b.localeCompare(b.b)}).map(function(b){return {value:b.b,label:b.b}})} onChange=${function(v){pickPriceModel(v,0,0)}}/>
     <label class="price-label">Series</label>
@@ -1644,13 +1647,12 @@ if(pricePanel){
     <label class="price-label">Model</label>
     <${AdminPicker} label="Model" value=${pcSel.mIdx} options=${pcModels.map(function(x,i){return {value:i,label:x.hp+" HP "+(x.in||x.code||"")+(x.out?" / "+x.out:"")}})} onChange=${function(v){pickPriceModel(pcSel.brand,pcSel.sIdx,+v)}}/>
     <div class="price-rows">${pcDraft.map(function(r,i){return html`<div class="price-row-item">
-      <input class="pr-src" type="text" maxlength="60" placeholder="Dealer or platform (e.g. Shopee)" aria-label="Dealer or platform" value=${r.source} onInput=${function(e){updateDraft(i,"source",e.target.value)}} />
-      <div class="pr-cur"><${AdminPicker} label="Currency" value=${r.cur} options=${PRICE_CURS.map(function(c){return {value:c,label:c}})} onChange=${function(v){updateDraft(i,"cur",v)}}/></div>
-      <input class="pr-amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Price" aria-label="Price" value=${r.price} onInput=${function(e){updateDraft(i,"price",e.target.value)}} />
+      <input class="pr-src" type="text" maxlength="60" placeholder="Dealer or Online" aria-label="Dealer or Online" value=${r.source} onInput=${function(e){updateDraft(i,"source",e.target.value)}} />
+      <div class="pr-amt-wrap"><span class="pr-rm">RM</span><input class="pr-amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" aria-label="Price in RM" value=${r.price} onInput=${function(e){updateDraft(i,"price",e.target.value)}} /></div>
       <input class="pr-url" type="url" maxlength="300" placeholder="Link (optional)" aria-label="Link" value=${r.url} onInput=${function(e){updateDraft(i,"url",e.target.value)}} />
       <button type="button" class="pr-del" aria-label="Remove this price" onClick=${function(){setPcDraft(function(rows){return rows.filter(function(_,k){return k!==i})});setPcMsg(null)}}>×</button>
     </div>`})}</div>
-    <button type="button" class="price-add" disabled=${pcDraft.length>=20} onClick=${function(){setPcDraft(function(rows){return rows.concat({source:"",price:"",cur:rows.length?rows[rows.length-1].cur:"RM",url:""})})}}>+ Add another price</button>
+    <button type="button" class="price-add" disabled=${pcDraft.length>=20} onClick=${function(){setPcDraft(function(rows){return rows.concat({source:"",price:"",cur:"RM",url:""})})}}>+ Add another price</button>
     ${pcMsg?html`<div class=${"price-msg "+(pcMsg.bad?"bad":"ok")} role="status">${pcMsg.text}</div>`:null}
     ${pcStamp?html`<div class="price-stamp">Last updated ${pcStamp}</div>`:null}
     <div class="price-actions"><button type="button" class="price-save" disabled=${pcBusy} onClick=${savePricesNow}>${pcBusy?"Saving…":"Save prices"}</button><button type="button" onClick=${function(){setPricePanel(false)}}>Close</button></div>
