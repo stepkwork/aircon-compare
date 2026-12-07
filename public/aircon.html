@@ -625,7 +625,11 @@ input[type=checkbox]:disabled{opacity:.45}
   :root:not([data-theme="light"]) .admin-modal .admin-tabs,:root:not([data-theme="light"]) .admin-modal:has(.admin-tabs.is-scrolled)::before{background:#252526;background-image:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 }
 .admin-modal:has(.admin-tabs.is-scrolled)::before{content:"";position:sticky;top:-24px;z-index:4;display:block;height:56px;margin:0 -24px -56px;background:#fff;background-image:none;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none}
-@media(max-width:600px){.admin-modal:has(.admin-tabs.is-scrolled)::before{margin:0 -16px -56px}}
+@media(max-width:600px){.admin-modal:has(.admin-tabs.is-scrolled)::before{margin:0 -16px -56px}
+.admin-tabs{justify-content:flex-start;border-bottom:0;margin-bottom:8px;padding:8px 0}
+.admin-tabs .admin-menu-btn{display:inline-flex;align-items:center;justify-content:center}
+.admin-tabs .admin-tab-list,.admin-tabs .admin-tab-list.hidden{display:none;position:absolute;top:54px;left:0;z-index:20;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 12px 28px rgba(20,12,16,.16)}
+.admin-tabs .admin-tab-list.open{display:flex}}
 
 /* Hide native number-input steppers so they don't take space in text fields. */
 /* Numeric-looking admin values are plain text inputs to accept free-form strings. */
@@ -2705,7 +2709,7 @@ ${!adminAuth?html`<h2>Admin Login</h2>
 <p class="admin-subtitle">Manage the comparison catalog.</p>
 <div class=${"admin-tabs"+(adminScrolled?" is-scrolled":"")} role="tablist" aria-label="Catalog sections">
 <button type="button" class="admin-menu-btn" aria-label="Open sections" aria-expanded=${adminMenuOpen} onClick=${function(){setAdminMenuOpen(!adminMenuOpen)}}>☰</button>
-<div class=${"admin-tab-list"+(adminMenuOpen||!adminScrolled?"":" hidden")}>
+<div class=${"admin-tab-list"+(adminMenuOpen?" open":"")+(adminMenuOpen||!adminScrolled?"":" hidden")}>
 <button type="button" role="tab" aria-selected=${adminTab==="brands"} onClick=${function(){setAdminTab("brands");setAdminMenuOpen(false)}}>Brands</button>
 <button type="button" role="tab" aria-selected=${adminTab==="series"} onClick=${function(){setAdminTab("series");setAdminMenuOpen(false)}}>Series</button>
 <button type="button" role="tab" aria-selected=${adminTab==="models"} onClick=${function(){setAdminTab("models");setAdminMenuOpen(false)}}>Models & Specifications</button>
