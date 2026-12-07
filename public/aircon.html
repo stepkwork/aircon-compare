@@ -2116,6 +2116,7 @@ function getSpec(brand){
 }
 function getSimpleMetric(d,key){
   var selected=getSelectedModel(d.b),spec=getSpec(d.b);
+  if(key==="stars"){var n=spec&&Number(spec.stars);return n>=1&&n<=5?{text:"★".repeat(n)+"☆".repeat(5-n),rank:n}:{text:t.notConfirmed,rank:null,unknown:true}}
   if(key==="model") return selected&&selected.model?{text:(selected.model.in||selected.model.code||"")+(selected.model.out?" / "+selected.model.out:""),rank:null}:{text:t.notConfirmed,rank:null,unknown:true};
   if(key==="hp") return selected&&selected.model?{text:selected.model.hp+" "+t.hpLabel,rank:null}:{text:t.notConfirmed,rank:null,unknown:true};
   if(key==="capacity") return spec&&spec.cap?{text:spec.cap+" BTU/hr",rank:Number(spec.cap)||null}:{text:t.notConfirmed,rank:null,unknown:true};
@@ -2483,6 +2484,7 @@ var SPECS=[
   var name=r&&r.series?(lang==="cn"?r.series.nCn:r.series.nEn):"—";
   return html`<div>${img}<b>${name}</b></div>`;
 }],
+[t.energyRating,function(d){var s=getSpec(d.b),n=s&&Number(s.stars);return n>=1&&n<=5?"★".repeat(n)+"☆".repeat(5-n):"—"}],
 [t.indoorUnit,function(d){var r=getSelectedModel(d.b);return r&&r.model?html`<span class="mc">${r.model.in||"—"}</span>`:"—"}],
 [t.outdoorUnit,function(d){var r=getSelectedModel(d.b);return r&&r.model?html`<span class="mc">${r.model.out||"—"}</span>`:"—"}],
 ["Cooling capacity",function(d){var s=getSpec(d.b);return s?s.cap:"—"}],
@@ -2588,6 +2590,7 @@ ${t.compareSelected(sel.length)}
 </div>`;
 
 var simpleRows=[
+  {key:"stars",label:t.energyRating,highIsBetter:true},
   {key:"model",label:"Model"},
   {key:"hp",label:t.hpLabel},
   {key:"capacity",label:"Cooling capacity"},
