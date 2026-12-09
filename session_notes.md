@@ -36,6 +36,8 @@ Working notes for Claude on this repo. Read this file before every edit, and upd
 
 - Price panel: removed the currency picker (RM/SGD/USD/CNY); every price is saved as `cur:"RM"` and the price box shows an "RM" prefix then the number. Source field text is now "Dealer or Online" (placeholder, label, help text, error text). Layout: `.pr-amt-wrap` holds the RM prefix + number input. Not rendered in a browser here, so check the panel on phone and desktop.
 
+- Added 3.5 HP everywhere HP is listed: `HP_VALUES`, the HP cycle button / filter labels (`t.hp` EN and CN), the new-model HP picker, and the editor Horsepower picker (both simple and detailed modes). `specSelect` now maps a stored value like "4" to the "4.0" option, and the editor no longer adds a duplicate "4" option for values that numerically match a standard one. Tested the Horsepower picker in the harness (options 1.0 to 4.0 incl. 3.5).
+
 ## Next / open
 - Price editing API is still public. If wrong prices appear, make it admin-only.
 - Optional: clearer "admin login expired" message instead of "Unauthorized".
